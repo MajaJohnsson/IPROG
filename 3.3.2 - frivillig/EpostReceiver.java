@@ -1,29 +1,55 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Properties;
+import jakarta.mail.Folder;
+import jakarta.mail.Message;
+import jakarta.mail.MessagingException;
+import jakarta.mail.Multipart;
+import jakarta.mail.Part;
+import jakarta.mail.Session;
+import jakarta.mail.Store;
+import jakarta.mail.internet.InternetAddress;
 
 public class EpostReceiver {
 
     private String epostserver;
-    private String portnumber;
+    private int portnumber;
     private String username;
     private String password;
 
     public static void main (String[] args) {
-        epostserver = args[0];
-        portnumber = args[1];
-        username = args[2];
+        EpostReceiver program = new EpostReceiver();
+        program.epostserver = args[0];
+        program.portnumber = Integer.parseInt(args[1]);
+        program.username = args[2];
+        program.password = args[3];
+
+        try (BufferedReader keyboardReader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+
+            System.out.println("Detta kan göras: \n 1. Visa innehåll \n 2. Visa innehåll i ett meddelande \n Ange 1 eller två för vad du vill göra!");
+
+            String choice = keyboardReader.readLine().trim();
+
+            if (choice == "1") {
+                program.printMessagesInfo();
+            } else if (choice == "2") {
+                program.chooseMessage();
+            }
+
+        } catch (IOException e) {
+            System.out.println("Kunde inte läsa in svaret");
+        }
+
+    }
+
+    public void chooseMessage () {
         
     }
 
-    //ansluta till servern krypterat med TLS
-
     //visa lista över senaste meddelanden, med avsändare, ämne och datum
-
-    //visa innehållet i ett meddelande som användaren väljer
-
-    //visa ett begripligt meddelande om inloggning misslyckas eller om servern inte svarar
-
-    //visa meddelande med html - regex för att ta bort taggarna och få fram texten
-
-    public void getMessagesInfo () {
+    public void printMessagesInfo () {
         Properties properties = new Properties();
         properties.put("mail.imaps.connectiontimeout", "10000");
         properties.put("mail.imaps.timeout", "10000");
@@ -36,17 +62,20 @@ public class EpostReceiver {
                 int amount = inbox.getMessageCount();
                 Message[] message = inbox.getMessages(Math.max(1, amount - 9), amount);
                 for (Message m : message) {
-                    InternetAddress from = (InternetAddress) m.getFrom()[0];
-                    String text = from.toUnicodeString();
-                    System.out.println("Meddelande: " + message[m].getIndex());
+                    InternetAddress text = (InternetAddress) m.getFrom()[0];
+                    String from = text.toUnicodeString();
+                    System.out.println("Meddelande: " + m.getMessageNumber());
                     System.out.println("Datum: " + m.getSentDate());
-                    System.out.println("Från: " + m.getFrom()[0]);
+                    System.out.println("Från: " + from);
                     System.out.println("Ämne: " + m.getSubject());
                 }
-            }
+            } 
+        } catch (MessagingException e) {
+            System.out.println("Kunde inte ansluta till servern: " + e.getCause());
         }
     }
 
+    //visa innehållet i ett meddelande som användaren väljer
     public static String getMessage (Part part) {
         try {
             if (part.isMimeType("text/plain")) {
@@ -59,13 +88,18 @@ public class EpostReceiver {
                     }
                 }
             }
-            return "";
         } catch (MessagingException me) {
             System.out.println("Felmeddelande: ");
         } catch (IOException e) {
             System.out.println("Felmeddelande: ");
         }
+        return "";
+    }
 
+    //visa meddelande med html - regex för att ta bort taggarna och få fram texten
+    public String removeHtmlTags (String html) {
+        String text = html.replaceAll("<[^>]*>", "");
+        return text;
     }
 
 }

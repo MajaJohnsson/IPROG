@@ -20,15 +20,27 @@ public class Guestbook {
 
         Guestbook program = new Guestbook();
 
-        System.out.println("Detta kan göras: \n 1. Lägg till ett inlägg \n 2. Visa alla inlägg \n Ange 1 eller två för vad du vill göra!");
-
         try (BufferedReader keyboardReader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
-            String choice = keyboardReader.readLine().trim();
 
-            if (choice == "1") {
-                program.addPost();
-            } else if (choice == "2") {
-                program.showPosts();
+            System.out.println("Användarnamn: ");
+            program.user = keyboardReader.readLine();
+
+            System.out.println("Lösenord: ");
+            program.password = keyboardReader.readLine();
+
+            if (program.user != null && program.password != null) {
+                System.out.println("Inloggning lyckades");
+                System.out.println("Detta kan göras: \n 1. Lägg till ett inlägg \n 2. Visa alla inlägg \n Ange 1 eller två för vad du vill göra!");
+
+                String choice = keyboardReader.readLine().trim();
+
+                if (choice == "1") {
+                    program.addPost();
+                } else if (choice == "2") {
+                    program.showPosts();
+                }
+            } else {
+                return;
             }
 
         } catch (IOException e) {
