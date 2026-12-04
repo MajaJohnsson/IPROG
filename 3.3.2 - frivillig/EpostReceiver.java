@@ -33,9 +33,9 @@ public class EpostReceiver {
             String choice = keyboardReader.readLine().trim();
 
             if (choice == "1") {
-                program.printMessagesInfo();
+                program.printAllMessagesInfo();
             } else if (choice == "2") {
-                program.chooseMessage();
+                program.printMessageContent(keyboardReader);
             }
 
         } catch (IOException e) {
@@ -44,12 +44,38 @@ public class EpostReceiver {
 
     }
 
-    public void chooseMessage () {
-        
+    public void printMessageContent (BufferedReader keyboardReader) throws IOException {
+        System.out.println("Ange meddelande nummer som du vill visa innehållet i: ");
+
+        int messageNumber = Integer.parseInt(keyboardReader.readLine().trim());
+
+        Properties properties = new Properties();
+        properties.put("mail.imaps.connectiontimeout", "10000");
+        properties.put("mail.imaps.timeout", "10000");
+
+        Session session = Session.getInstance(properties);
+        try (Store store = session.getStore("imaps")) {
+            store.connect(epostserver, portnumber, username, password);
+            try (Folder inbox = store.getFolder("INBOX")) {
+                inbox.open(Folder.READ_ONLY);
+                int amount = inbox.getMessageCount();
+                Message[] message = inbox.getMessages(Math.max(1, amount - 9), amount);
+                for (Message m : message) {
+                    m.getMessageNumber();
+                    if (m.getMessageNumber() == messageNumber) {
+                        String content = getMessage(m);
+                        String text = removeHtmlTags(content);
+                        System.out.println("Innehåll: " + text);
+                    }
+                }
+            } 
+        } catch (MessagingException e) {
+            System.out.println("Kunde inte ansluta till servern: " + e.getCause());
+        }
     }
 
     //visa lista över senaste meddelanden, med avsändare, ämne och datum
-    public void printMessagesInfo () {
+    public void printAllMessagesInfo () {
         Properties properties = new Properties();
         properties.put("mail.imaps.connectiontimeout", "10000");
         properties.put("mail.imaps.timeout", "10000");
