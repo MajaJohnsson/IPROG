@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
+import com.sun.net.httpserver.HttpServer;
+import com.sun.net.httpserver.HttpExchange;
 
 public class RESTServer {
   
@@ -32,14 +34,14 @@ public class RESTServer {
 
           //exchange.getResponseHeaders().set("Allow", "GET", "DELETE"); för 405
 
-        if (parts[1].equals(inlagg)) //|| parts[2].//kolla om det är ett tal
+        if (parts[1].equals(program.inlagg)) //|| parts[2].//kolla om det är ett tal
         {
           if (parts.length == 2 && method.equals("GET")) {
               program.awnser(exchange, 200, gson.toJson(program.getAll()));
           } else if (parts.length == 2 && method.equals("POST")) {
               program.create(exchange);
           } else if (parts.length == 3 && method.equals("GET")) {
-              program.getById(exchange, delar[2]);
+              program.getById(exchange, parts[2]);
           } else if (parts.length == 3 && method.equals("DELETE")) {
               program.delete(exchange, parts[2]);
           } else {
@@ -76,16 +78,16 @@ public class RESTServer {
     public void getAll () {}
 
     //POST/inlagg - skpar ett nytt inlägg utigtån JSON i anropet och returnerar det med sitt nya id
-    public void create () {
+    public void create (HttpExchange exchange) {
       long id = nextId.getAndIncrement();
       exchange.getResponseHeaders().set("Location", "/inlagg" + id);
       //svara med 200
     }
 
     //GET/inlagg/{id} - returnerar ett inlägg
-    public void getById () {}
+    public void getById (HttpExchange exchange, String parts) {}
 
     //DELETE/inlagg/{id} - tar bort ett inlägg
-    public void delete () {}
+    public void delete (HttpExchange exchange, String parts) {}
   
 }
