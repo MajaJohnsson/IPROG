@@ -1,75 +1,91 @@
-public class RESTserver {
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
 
-  record Inlagg(long id, String name, String epost, String homepage, String comment) {}
+public class RESTServer {
+  
+    record Inlagg(long id, String name, String epost, String homepage, String comment) {}
 
-  private final Map<Long, Inlagg> inlagg = new ConcurrentHashMap<>();
-  private final AtomicLong nextId = new AtomicLong(1);
+    private final Map<Long, Inlagg> inlagg = new ConcurrentHashMap<>();
+    private final AtomicLong nextId = new AtomicLong(1);
 
-  public static void main (String[] args) {
+    public static void main (String[] args) {
 
-    RESTserver program = new RESTserver();
+      int port;
 
-    HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
-    server.createContext("/inlagg", utbyte -> { //OBS döp om "utbyte"
-    try {
-        String method = utbyte.getRequestMethod();
-        String[] parts = utbyte.getRequestURI().getPath().split("/");  // ["", "inlagg", "{id}"]
+      if (args.length == 1) {
+        port = Integer.parseInt(args[0]);
+      }
+      
+      RESTServer program = new RESTServer();
 
-        //utbyte.getResponseHeaders().set("Allow", "GET", "DELETE"); för 405
+      HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+      server.createContext("/inlagg", exchange -> { //byt inlagg
+      try {
+          String method = exchange.getRequestMethod();
+          String[] parts = exchange.getRequestURI().getPath().split("/");  // ["", "inlagg", "{id}"]
 
-      if (parts[1].equals(inlagg" || parts[2].//kolla om det är ett tal) {
-        if (parts.length == 2 && method.equals("GET")) {
-            program.awnser(utbyte, 200, gson.toJson(program.getAll()));
-        } else if (parts.length == 2 && method.equals("POST")) {
-            program.create(utbyte);
-        } else if (parts.length == 3 && method.equals("GET")) {
-            program.getById(utbyte, delar[2]);
-        } else if (parts.length == 3 && method.equals("DELETE")) {
-            program.delete(utbyte, parts[2]);
+          //exchange.getResponseHeaders().set("Allow", "GET", "DELETE"); för 405
+
+        if (parts[1].equals(inlagg)) //|| parts[2].//kolla om det är ett tal
+        {
+          if (parts.length == 2 && method.equals("GET")) {
+              program.awnser(exchange, 200, gson.toJson(program.getAll()));
+          } else if (parts.length == 2 && method.equals("POST")) {
+              program.create(exchange);
+          } else if (parts.length == 3 && method.equals("GET")) {
+              program.getById(exchange, delar[2]);
+          } else if (parts.length == 3 && method.equals("DELETE")) {
+              program.delete(exchange, parts[2]);
+          } else {
+              program.awnser(exchange, 405, "{\"fel\": \"Metoden stöds inte\"}");
+          }
         } else {
-            program.awnser(utbyte, 405, "{\"fel\": \"Metoden stöds inte\"}");
+          //svara med 404
         }
-      } else {
-        //svara med 404
+      } finally {
+          exchange.close();   // Avslutar anropet, även om ett undantag har kastats
       }
-    } finally {
-        utbyte.close();   // Avslutar anropet, även om ett undantag har kastats
+    });
+    server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
+    server.start();
+      
     }
-  });
-  server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
-  server.start();
-    
-  }
 
-  //svara med JSON och rätt statuskoder (200, 201, 204, 400, 404, 405)
-  public void awnser (HttpExchange utbyte, int code, String json) {
-      byte[] data = json.getBytes(StandardCharsets.UTF_8);
-      utbyte.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
-      utbyte.sendResponseHeaders(code, data.length);
-      try (OutputStream out = utbyte.getResponseBody()) {
-          out.write(data);
-      } catch (IOException e) {
-      
-      }
-    //för 204
-    //utbyte.sendResponseHeaders(204, -1);
-      
-  }
+    //svara med JSON och rätt statuskoder (200, 201, 204, 400, 404, 405)
+    public void awnser (HttpExchange exchange, int code, String json) {
+        byte[] data = json.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+        exchange.sendResponseHeaders(code, data.length);
+        try (OutputStream out = exchange.getResponseBody()) {
+            out.write(data);
+        } catch (IOException e) {
+        
+        }
+      //för 204
+      //exchange.sendResponseHeaders(204, -1);
+        
+    }
 
-  //GET/inlagg - returnerar alla inlägg
-  public void getAll () {}
+    //GET/inlagg - returnerar alla inlägg
+    public void getAll () {}
 
-  //POST/inlagg - skpar ett nytt inlägg utigtån JSON i anropet och returnerar det med sitt nya id
-  public void create () {
-    long id = nextId.getAndIncrement();
-    utbyte.getResponseHeaders().set("Location", "/inlagg" + id);
-    //svara med 200
-  }
+    //POST/inlagg - skpar ett nytt inlägg utigtån JSON i anropet och returnerar det med sitt nya id
+    public void create () {
+      long id = nextId.getAndIncrement();
+      exchange.getResponseHeaders().set("Location", "/inlagg" + id);
+      //svara med 200
+    }
 
-  //GET/inlagg/{id} - returnerar ett inlägg
-  public void getById () {}
+    //GET/inlagg/{id} - returnerar ett inlägg
+    public void getById () {}
 
-  //DELETE/inlagg/{id} - tar bort ett inlägg
-  public void delete () {}
+    //DELETE/inlagg/{id} - tar bort ett inlägg
+    public void delete () {}
   
 }
