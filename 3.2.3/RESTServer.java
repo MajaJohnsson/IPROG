@@ -78,7 +78,7 @@ public class RESTServer {
     //GET/inlagg - returnerar alla inlägg
     public void getAll () {}
 
-    //POST/inlagg - skpar ett nytt inlägg utigtån JSON i anropet och returnerar det med sitt nya id
+    //POST/inlagg - skapar ett nytt inlägg utigtån JSON i anropet och returnerar det med sitt nya id
     public void create (HttpExchange exchange) {
         long id = nextId.getAndIncrement();
         exchange.getResponseHeaders().set("Location", "/inlagg" + id);
