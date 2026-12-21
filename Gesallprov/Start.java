@@ -4,20 +4,25 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.MenuBar;
 import java.awt.Point;
+import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.SocketException;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.JToolBar;
@@ -130,7 +135,7 @@ class Draw extends JFrame {
         chatt = new Chatt();
 
         //lägger till meny
-        functions = new Functions();
+        functions = new Functions(paper);
 
         setLayout(new BorderLayout());
         add(paper, BorderLayout.CENTER);
@@ -153,17 +158,62 @@ class Draw extends JFrame {
 //Toolbar?
 class Functions extends JToolBar {
 
-    public Functions() {
+    Paper paper;
+
+    public Functions(Paper paper) {
+        this.paper = paper;
 
         JButton undo = new JButton("Ångra");
         JButton clean = new JButton("Rensa");
-        JButton brushColor = new JButton("Färg");
-        JButton brushSize = new JButton("Storlek");
+
+        String colors[] = {"Rosa", "Grön", "Svart", "Lila", "Orange"};
+        Integer sizes[] = {1, 2, 4, 8};
+        JComboBox<String> brushColor = new JComboBox<String>(colors);
+        JComboBox<Integer> brushSize = new JComboBox<Integer>(sizes);
+
+        //AI användes för att förstå hur man ska lägga till en actionListener när det inte finns en "deklarerad" variabel som är toolbar
+        undo.addActionListener(this::buttonAction);
+        clean.addActionListener(this::buttonAction);
+        brushColor.addActionListener(this::buttonAction);
+        brushSize.addActionListener(this::buttonAction);
 
         add(undo);
         add(clean);
         add(brushColor);
         add(brushSize);
+    }
+
+    public void buttonAction (ActionEvent e) {
+        if (e.getActionCommand().equals("Ångra")) {
+            undo();
+        } else if (e.getActionCommand().equals("Rensa")) {
+            clean();
+        } else if (e.getActionCommand().equals("Färg")) {
+            changeBrushColor();
+        } else if (e.getActionCommand().equals("Storlek")) {
+            changeBrushSize();
+        }
+    }
+
+    public void undo () {
+        paper.deleteLatestPoints();
+    }
+
+    public void clean () {
+        paper.deleteAllPoints();
+        //TODO punkterna försvinner först när man interagerar med paper
+        //få upp en varning att det inte går att ångra
+    }
+
+    public void changeBrushColor () {
+        //TODO all färg ändras till samma färg
+        //och färgen är hårdkodad
+        paper.setBrushColor(Color.pink);
+    }
+
+    public void changeBrushSize () {
+        //TODO alla puntker ändras
+        paper.setBrushSize(5);
     }
 
 
@@ -189,17 +239,21 @@ class Chatt extends JPanel {
         JTextField textField = new JTextField(16);
         add(textField, BorderLayout.SOUTH);
     }
+    //kan använda JSON för att ordna upp gränssnittet i chatten
 
 }
 
 //Ritytan
 class Paper extends JPanel {
 
-    private final Set<Point> punkter = new HashSet<>();
+    private final Set<Point> points = new HashSet<>();
+    private ArrayList<Point> latestPoints = new ArrayList<>();
+    private Color brushColor = Color.BLACK;
+    private int[] brushSize = {2, 2};
 
     private Start program;
 
-    public void setStart(Start program) {
+    public void setStart (Start program) {
         this.program = program;
     }
 
@@ -220,22 +274,52 @@ class Paper extends JPanel {
         });
     }
 
-    protected void paintComponent(Graphics g) {
+    protected void paintComponent (Graphics g) {
         super.paintComponent(g);
-        g.setColor(Color.black);
-        for (Point p : punkter) g.fillOval(p.x, p.y, 2, 2);
+        //båda problemen ligger här, den går igenom hela listan när den ändrar
+        g.setColor(brushColor);
+        for (Point p : points) g.fillOval(p.x, p.y, brushSize[0], brushSize[1]);
     }
 
-    private void addPoint(Point p) {
-        punkter.add(p);
+    private void addPoint (Point p) {
+        points.add(p);
         repaint();
     }
 
-    public void sendPoint(Point p) {
+    public void sendPoint (Point p) {
         program.sendDatagram(p);
     }
 
-    public void recievePoint(Point p) {
+    public void recievePoint (Point p) {
         javax.swing.SwingUtilities.invokeLater(() -> addPoint(p));
+    }
+
+    public void deleteAllPoints () {
+        points.clear();
+    }
+
+    public void setBrushColor (Color color) {
+        brushColor = color;
+    }
+
+    public void setBrushSize (int size) {
+        brushSize[0] = size;
+        brushSize[1] = size;
+    }
+
+    //TODO kanske borde skicka i chatten när detta sker, (när alla sorters delete sker)
+    //TODO döp om
+    public void deleteLatestPoints () {
+        if (points.size() < 10) {
+            points.clear();
+        } else {
+            int i = 0;
+            for (Point p : points) {
+                if (i < 10) {
+                    points.remove(p);
+                }
+                i++;
+            }
+        }
     }
 }
