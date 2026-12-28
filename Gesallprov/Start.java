@@ -16,6 +16,8 @@ import java.net.InetAddress;
 import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.Set;
 
 import javax.swing.BorderFactory;
@@ -154,8 +156,6 @@ class Draw extends JFrame {
     }
 }
 
-//?
-//Toolbar?
 class Functions extends JToolBar {
 
     Paper paper;
@@ -196,7 +196,7 @@ class Functions extends JToolBar {
     }
 
     public void undo () {
-        paper.deleteLatestPoints();
+        paper.deleteTenPoints();
     }
 
     public void clean () {
@@ -247,7 +247,7 @@ class Chatt extends JPanel {
 class Paper extends JPanel {
 
     private final Set<Point> points = new HashSet<>();
-    private ArrayList<Point> latestPoints = new ArrayList<>();
+    private LinkedList<Point> latestPoints = new LinkedList<>();
     private Color brushColor = Color.BLACK;
     private int[] brushSize = {2, 2};
 
@@ -265,6 +265,7 @@ class Paper extends JPanel {
                 addPoint(me.getPoint()); 
                 sendPoint(me.getPoint());
             }
+
         });
         addMouseMotionListener(new MouseMotionAdapter() {
             public void mouseDragged(MouseEvent me) { 
@@ -283,6 +284,7 @@ class Paper extends JPanel {
 
     private void addPoint (Point p) {
         points.add(p);
+        latestPoints.addLast(p);
         repaint();
     }
 
@@ -290,12 +292,16 @@ class Paper extends JPanel {
         program.sendDatagram(p);
     }
 
+    //kanske att man behöver json här för att kolla om man ska lägga till en point eller om man ska radera
+    //kan koda då på ta bort alla, ta bort senaste, lägga till
     public void recievePoint (Point p) {
         javax.swing.SwingUtilities.invokeLater(() -> addPoint(p));
     }
 
     public void deleteAllPoints () {
         points.clear();
+        latestPoints.clear();
+        repaint();
     }
 
     public void setBrushColor (Color color) {
@@ -308,18 +314,27 @@ class Paper extends JPanel {
     }
 
     //TODO kanske borde skicka i chatten när detta sker, (när alla sorters delete sker)
-    //TODO döp om
-    public void deleteLatestPoints () {
-        if (points.size() < 10) {
-            points.clear();
-        } else {
-            int i = 0;
-            for (Point p : points) {
-                if (i < 10) {
-                    points.remove(p);
+    //tar bort tio punkter i ordning med linkedlist
+    public void deleteTenPoints () {
+        if (!latestPoints.isEmpty()) {
+            ArrayList<Point> temp = new ArrayList<>();
+
+            if (latestPoints.size() > 10) {
+                for (int i = 0; i < 10; i++) {
+                    Point p = latestPoints.getLast();
+                    temp.add(p);
+                    latestPoints.remove(p);
                 }
-                i++;
+
+                points.removeAll(temp);
+                latestPoints.removeAll(temp);
+            } else {
+                deleteAllPoints();
             }
+            
+            repaint();
+        } else {
+            return;
         }
     }
 }
