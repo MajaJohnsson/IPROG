@@ -87,9 +87,9 @@ public class JsonChatClient {
             System.out.println("Hemsida: ");
             String homepage = keyboardReader.readLine().trim();
 
+            System.out.println("Skriv ditt meddelande: ");
             String message;
             while ((message = keyboardReader.readLine()) != null) {
-                System.out.println("Skriv ditt meddelande: ");
 
                 Protokoll protokoll = new Protokoll("CTTP", "1.0", "MESS");
                 Avsandare avsandare = new Avsandare(name, email, homepage, host);
@@ -99,6 +99,9 @@ public class JsonChatClient {
                 String json = gson.toJson(meddelande);
 
                 writer.println(json);
+
+                Gson formatted = new GsonBuilder().setPrettyPrinting().create();
+                System.out.println(formatted.toJson(meddelande));
             }
 
         } catch (IOException e) {
@@ -130,6 +133,8 @@ public class JsonChatClient {
 
             Gson formatted = new GsonBuilder().setPrettyPrinting().create();
             System.out.println(formatted.toJson(m));
+
+            System.out.println(m.id.name + "(" + m.id.email + ") : " + m.body());
 
         } catch (JsonSyntaxException e) {
             System.out.println("KUNDE INTE PARSA ETT MEDDELANDE: Meddelandet är inte giltig JSON");
