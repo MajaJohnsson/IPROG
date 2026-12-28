@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 public class Guestbook {
     private String user;
     private String password;
-    private String url = "jdbc:mariadb://localhost:3306";
+    private String url = "jdbc:mariadb://localhost:3306/gastbok_db?";
 
     public static void main (String[] args) {
 
@@ -30,15 +30,20 @@ public class Guestbook {
 
             if (program.user != null && program.password != null) {
                 System.out.println("Inloggning lyckades");
-                System.out.println("Detta kan göras: \n 1. Lägg till ett inlägg \n 2. Visa alla inlägg \n Ange 1 eller två för vad du vill göra!");
+                while (true) {
+                    System.out.println("Detta kan göras: \n 1. Lägg till ett inlägg \n 2. Visa alla inlägg \n 3. Avsluta \n Ange 1, 2 eller 3 för vad du vill göra!");
 
-                String choice = keyboardReader.readLine().trim();
+                    String choice = keyboardReader.readLine().trim();
 
-                if (choice == "1") {
-                    program.addPost();
-                } else if (choice == "2") {
-                    program.showPosts();
+                    if (choice.equals("1")) {
+                        program.addPost();
+                    } else if (choice.equals("2")) {
+                        program.showPosts();
+                    } else if (choice.equals("3")) {
+                        return;
+                    }
                 }
+                
             } else {
                 return;
             }
@@ -82,9 +87,10 @@ public class Guestbook {
                             homepage = checkTextForHTML(homepage);
                             comment = checkTextForHTML(comment);
 
-                            if (anwser == "ja") {
+                            if (anwser.equals("ja")) {
                                 savePost(name, epost, homepage, comment);
                             } else {
+                                System.out.println("Inlägget sparades inte");
                                 return;
                             }
 
@@ -100,8 +106,9 @@ public class Guestbook {
 
     //spara inläggen i databasen
     public void savePost (String name, String epost, String page, String comment) {
-        try (Connection conn = DriverManager.getConnection(url, user, password)) {
-            String sql = "INSERT INTO guestbook (namn, epost, hemsida, kommentar) VALUES (?, ?, ?, ?)";
+        String connString = url + "user=" + user + "&password=" + password + "&sslMode=disable";
+        try (Connection conn = DriverManager.getConnection(connString)) {
+            String sql = "INSERT INTO gastbok (namn, epost, hemsida, kommentar) VALUES (?, ?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, name);
                 ps.setString(2, epost);
@@ -110,7 +117,7 @@ public class Guestbook {
                 ps.executeUpdate();
             }
         } catch (SQLException sql) {
-            System.out.println("Kunde inte spara inlägg");
+            System.out.println("Kunde inte spara inlägg, " + "e: " + sql.getMessage());
         }
     }
 
@@ -127,8 +134,9 @@ public class Guestbook {
 
     //visar inlägg som finns i databasen
     public void showPosts () {
-        try (Connection conn = DriverManager.getConnection(url, user, password)) {
-            try (PreparedStatement ps = conn.prepareStatement("SELECT namn, kommentar FROM guestbook ORDER BY id DESC"); ResultSet rs = ps.executeQuery()) {
+        String connString = url + "user=" + user + "&password=" + password + "&sslMode=disable";
+        try (Connection conn = DriverManager.getConnection(connString)) {
+            try (PreparedStatement ps = conn.prepareStatement("SELECT namn, kommentar FROM gastbok ORDER BY id DESC"); ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     System.out.println(rs.getString("namn") + ": " + rs.getString("kommentar"));
                 }
@@ -136,9 +144,8 @@ public class Guestbook {
                 System.out.println("Kunde inte visa inlägg");
             }
         } catch (SQLException sql) {
-            System.out.println("Kunde inte spara inlägg"); //???
+            System.out.println("Kunde inte visa inlägg");
         }
     }
 
-    //skapa tabeller i databas i terminalen
 }

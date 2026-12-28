@@ -76,8 +76,8 @@ public class RESTServer {
     }
 
     //GET/inlagg - returnerar alla inlägg
-    public void getAll () {
-        
+    public Map<Long, Inlagg> getAll () {
+        return inlagg;
     }
 
     //POST/inlagg - skapar ett nytt inlägg utifrån JSON i anropet och returnerar det med sitt nya id
