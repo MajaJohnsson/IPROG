@@ -136,7 +136,7 @@ public class Guestbook {
                 System.out.println("Kunde inte visa inlägg");
             }
         } catch (SQLException sql) {
-            System.out.println("Kunde inte spara inlägg");
+            System.out.println("Kunde inte spara inlägg"); //???
         }
     }
 
