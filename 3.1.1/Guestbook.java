@@ -36,7 +36,7 @@ public class Guestbook {
                     String choice = keyboardReader.readLine().trim();
 
                     if (choice.equals("1")) {
-                        program.addPost();
+                        program.addPost(keyboardReader);
                     } else if (choice.equals("2")) {
                         program.showPosts();
                     } else if (choice.equals("3")) {
@@ -54,55 +54,41 @@ public class Guestbook {
 
     }
 
+    public String readKeyboardInput (String question, BufferedReader keyboardReader) throws IOException {
+        System.out.println(question);
+        String answer = keyboardReader.readLine();
+        return checkTextForHTML(answer);
+    }
+
     //läser in info om inlägg från användaren
-    public void addPost () {
-        //AI användes för att förstå hur man kan läsa in från tangentbordet med en bufferedreader
-        try (BufferedReader keyboardReader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
-             System.out.println("Skriv in namn: ");
+    public void addPost (BufferedReader keyboardReader) throws IOException {
 
-             String name = keyboardReader.readLine();
+        String name = readKeyboardInput("Skriv in namn: ", keyboardReader);
 
-             if (name != null) {
-                System.out.println("Skriv in e-post: ");
+        if (name != null) {
+            String epost = readKeyboardInput("Skriv in e-post: ", keyboardReader);
 
-                String epost = keyboardReader.readLine();
+            if (epost != null) {
+                String homepage = readKeyboardInput("Skriv in hemsida: ", keyboardReader);
 
-                if (epost != null) {
-                    System.out.println("Skriv in hemsida: ");
+                if (homepage != null) {
+                    String comment = readKeyboardInput("Skriv in kommentar: ", keyboardReader);
 
-                    String homepage = keyboardReader.readLine();
+                    if (comment != null) {
+                        String anwser = readKeyboardInput("Vill du spara inlägget? ja/nej", keyboardReader).toLowerCase().trim();
 
-                    if (homepage != null) {
-                        System.out.println("Skriv in kommentar: ");
-
-                        String comment = keyboardReader.readLine();
-
-                        if (comment != null) {
-                            System.out.println("Vill du spara inlägget? ja/nej");
-
-                            String anwser = keyboardReader.readLine().toLowerCase().trim();
-
-                            name = checkTextForHTML(name);
-                            epost = checkTextForHTML(epost);
-                            homepage = checkTextForHTML(homepage);
-                            comment = checkTextForHTML(comment);
-
-                            if (anwser.equals("ja")) {
-                                savePost(name, epost, homepage, comment);
-                            } else {
-                                System.out.println("Inlägget sparades inte");
-                                return;
-                            }
-
+                        if (anwser.equals("ja")) {
+                            savePost(name, epost, homepage, comment);
+                        } else {
+                            System.out.println("Inlägget sparades inte");
+                            return;
                         }
-
                     }
                 }
-             }
-        } catch (IOException e) {
-            System.out.println("Kunde inte läsa in svaret");
+            }
         }
     }
+
 
     //spara inläggen i databasen
     public void savePost (String name, String epost, String page, String comment) {
