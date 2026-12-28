@@ -92,6 +92,7 @@ public class Guestbook {
 
     //spara inläggen i databasen
     public void savePost (String name, String epost, String page, String comment) {
+        //connString och getconnection gjordes såhär för att databasen blockade rop utan ssl
         String connString = url + "user=" + user + "&password=" + password + "&sslMode=disable";
         try (Connection conn = DriverManager.getConnection(connString)) {
             String sql = "INSERT INTO gastbok (namn, epost, hemsida, kommentar) VALUES (?, ?, ?, ?)";
