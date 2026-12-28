@@ -28,7 +28,7 @@ public class RESTServer {
         RESTServer program = new RESTServer();
 
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
-        server.createContext("/inlagg", exchange -> { //byt inlagg
+        server.createContext("/inlagg", exchange -> {
             try {
                 String method = exchange.getRequestMethod();
                 String[] parts = exchange.getRequestURI().getPath().split("/");  // ["", "inlagg", "{id}"]
@@ -38,7 +38,7 @@ public class RESTServer {
                 if (parts[1].equals(program.inlagg)) //|| parts[2].//kolla om det är ett tal
                 {
                     if (parts.length == 2 && method.equals("GET")) {
-                        program.awnser(exchange, 200, gson.toJson(program.getAll()));
+                        program.answer(exchange, 200, gson.toJson(program.getAll()));
                     } else if (parts.length == 2 && method.equals("POST")) {
                         program.create(exchange);
                     } else if (parts.length == 3 && method.equals("GET")) {
@@ -46,7 +46,7 @@ public class RESTServer {
                     } else if (parts.length == 3 && method.equals("DELETE")) {
                         program.delete(exchange, parts[2]);
                     } else {
-                        program.awnser(exchange, 405, "{\"fel\": \"Metoden stöds inte\"}");
+                        program.answer(exchange, 405, "{\"fel\": \"Metoden stöds inte\"}");
                     }
                 } else {
                     //svara med 404
@@ -61,7 +61,7 @@ public class RESTServer {
     }
 
     //svara med JSON och rätt statuskoder (200, 201, 204, 400, 404, 405)
-    public void awnser (HttpExchange exchange, int code, String json) {
+    public void answer (HttpExchange exchange, int code, String json) {
         byte[] data = json.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         exchange.sendResponseHeaders(code, data.length);
@@ -76,9 +76,11 @@ public class RESTServer {
     }
 
     //GET/inlagg - returnerar alla inlägg
-    public void getAll () {}
+    public void getAll () {
+        
+    }
 
-    //POST/inlagg - skapar ett nytt inlägg utigtån JSON i anropet och returnerar det med sitt nya id
+    //POST/inlagg - skapar ett nytt inlägg utifrån JSON i anropet och returnerar det med sitt nya id
     public void create (HttpExchange exchange) {
         long id = nextId.getAndIncrement();
         exchange.getResponseHeaders().set("Location", "/inlagg" + id);
@@ -86,9 +88,13 @@ public class RESTServer {
     }
 
     //GET/inlagg/{id} - returnerar ett inlägg
-    public void getById (HttpExchange exchange, String parts) {}
+    public void getById (HttpExchange exchange, String parts) {
+        
+    }
 
     //DELETE/inlagg/{id} - tar bort ett inlägg
-    public void delete (HttpExchange exchange, String parts) {}
+    public void delete (HttpExchange exchange, String parts) {
+        
+    }
   
 }
