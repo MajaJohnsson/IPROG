@@ -21,20 +21,22 @@ public class EpostReceiver {
 
     public static void main (String[] args) {
         EpostReceiver program = new EpostReceiver();
+
         program.epostserver = args[0];
         program.portnumber = Integer.parseInt(args[1]);
         program.username = args[2];
         program.password = args[3];
+        
 
         try (BufferedReader keyboardReader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
 
-            System.out.println("Detta kan göras: \n 1. Visa innehåll \n 2. Visa innehåll i ett meddelande \n Ange 1 eller två för vad du vill göra!");
+            System.out.println("Detta kan göras: \n 1. Visa innehåll \n 2. Visa innehåll i ett meddelande \n Ange 1 eller 2 för vad du vill göra!");
 
             String choice = keyboardReader.readLine().trim();
 
-            if (choice == "1") {
+            if (choice.equals("1")) {
                 program.printAllMessagesInfo();
-            } else if (choice == "2") {
+            } else if (choice.equals("2")) {
                 program.printMessageContent(keyboardReader);
             }
 
@@ -70,7 +72,7 @@ public class EpostReceiver {
                 }
             } 
         } catch (MessagingException e) {
-            System.out.println("Kunde inte ansluta till servern: " + e.getCause());
+            System.out.println("Kunde inte ansluta till servern: " + e.getCause() + " " + e.getMessage());
         }
     }
 
@@ -94,10 +96,12 @@ public class EpostReceiver {
                     System.out.println("Datum: " + m.getSentDate());
                     System.out.println("Från: " + from);
                     System.out.println("Ämne: " + m.getSubject());
+                    System.out.println(" ");
                 }
             } 
         } catch (MessagingException e) {
-            System.out.println("Kunde inte ansluta till servern: " + e.getCause());
+            System.out.println(username + password);
+            System.out.println("Kunde inte ansluta till servern: " + e.getCause() + " " + e.getMessage());
         }
     }
 

@@ -27,6 +27,8 @@ public class RESTServer {
 
         if (args.length == 1) {
             port = Integer.parseInt(args[0]);   
+        } else {
+            return;
         }
             
         RESTServer program = new RESTServer();
